@@ -49,9 +49,6 @@ Inventory and transaction information are stored in JSON files.
 - XML and WSDL
 - Apache Maven
 
-## Project Structure
-
-
 
 ## Running the Project
 
