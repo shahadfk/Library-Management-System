@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <title>Library Administrator</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <style>
+            body {
+                font-family: Arial,sans-serif;
+                margin: 30px;
+                background-color: #FFFFFF;
+                color: #486F94;
+            }
+            
+            h2 {
+                color: #486F94;
+                margin-top: 25px;    
+            }
+            
+            h1 {
+                color: #486F94;
+                text-align: center;
+            }
+            input {
+                padding: 9px;
+                margin: 5px;
+                border: 1px solid #9DB8CE;
+                border-radius: 5px;
+            }
+            
+            input:focus {
+                outline: 2px solid #88A6C1;
+            }
+            
+            button {
+                padding: 10px 16px;
+                margin: 8px 5px;
+                background-color: #486F94;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+            
+            button:hover {
+                background-color: #88A6C1;
+            }
+   
+  
+            .login-container,
+            .search-container {
+                background-color: #FFFFFF;
+                border: 1px solid #BCD0E0;
+                border-radius: 10px;
+                padding: 20px;
+                margin: 20px 0;
+            }
+            
+            #viewBooksButton {
+                margin: 10px 0 20px;
+            }
+            
+            .login-container label,
+            .search-container label {
+                display: inline-block;
+                width: 100px;
+                margin: 8px 0;
+            }
+            
+            .login-container input,
+            .search-container input {
+                width: 220px;
+                box-sizing: border-box;
+            }
+            
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                background-color: #FFFFFF;
+                margin-top: 15px;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            
+            th, td {
+                padding: 12px;
+                border: 1px solid #BCD0E0;
+                text-align: left;
+            }
+            
+            th{
+                background-color: #486F94;
+                color: white;
+            }
+            
+            tbody tr:nth-child(even) {
+                background-color: #D0DFEA;
+            }
+            
+            tbody tr:hover {
+                background-color: #BCD0E0;
+            }
+            
+            
+            @media (max-width: 600px){
+                body{
+                    margin: 15px;
+                }
+                
+                .login-container input,
+                .search-container input {
+                    width: 100%;
+                    margin: 5px 0;
+                }
+                
+                .login-container label,
+                .search-container label {
+                    width: 100%;
+                }
+                
+                table {
+                    font-size: 12px;
+                }
+                
+                th, td {
+                    padding: 9px;
+                }
+            }
+            
+            .table-container {
+                width: 100%;
+                overflow-x: auto;
+            }
+            
+            #welcomeMessage {
+                color: #486F94;
+                font-weight: bold;
+                font-size: 18px;
+            }
+            
+        </style>
+    </head>
+   
+    
+    <body>
+        <h1>Library Administrator</h1>
+        
+        <!-- Administrator login section -->
+        <div class="login-container">
+            <h2>Administrator Login</h2>
+        
+            <!-- Username input -->
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Enter username">
+
+            <!-- Password input -->
+            <label for="password">Password: </label>
+            <input type="password" id="password" placeholder="Enter password">
+            
+            <button id="loginButton">Login</button>
+        </div>
+        
+        
+        
+        <!-- Administrator content is hidden until login -->
+        <div id="adminContent" hidden>
+            
+            <!-- Logout button -->
+            <button id="logoutButton">Logout</button>
+            
+            <p id="welcomeMessage"></p>
+            
+            <!-- Display all books in the inventory-->
+            <button id="viewBooksButton"> View All Books</button>
+
+
+            <!-- Search Filters section, branch is required but other fields are optional-->
+            <div class="search-container">
+                <h2>Search Books</h2>
+
+                <!-- "branch" to search inventory of a specific branch-->
+                <label for="branch">Branch: </label>
+                <input type="text" id="branch" placeholder="Enter branch">
+
+                <!-- "book ID" to search for specific book-->
+                <label for="bookId">Book ID: </label>
+                <input type="text" id="bookId" placeholder="Optional">
+
+                 <!-- "title" to search for specific book by title-->
+                <label for="title">Title: </label>
+                <input type="text" id="title" placeholder="Optional">
+
+                 <!-- "author" to search for books by author-->
+                <label for="author">Author: </label>
+                <input type="text" id="author" placeholder="Optional">
+
+                <button id="searchButton">Search</button>
+            </div>
+
+
+            <h2>Book Inventory</h2>
+
+
+            <!-- Displays the returned books -->
+            <div class="table-container">
+                <table border="1">
+                    <thead>
+                        <!-- Column headings -->
+                        <tr>
+                            <th>Book ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Branch</th>
+                            <th>Available Copies</th>
+                            <th>Total Copies</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="booksTable">
+                        <!-- books will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+            
+            
+        
+        <script> 
+            //  Stores the URL of the REST API endpoint that retrieves all books
+            const apiUrl = "api/books";
+            
+            const viewBooksButton = document.getElementById("viewBooksButton");
+            const booksTable = document.getElementById("booksTable");
+            
+            
+            
+            //  Creates Basic authentication header
+            function getAuthHeader(){
+                
+                //  Gets the username and password entered by the administrator 
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+                
+                if (username === "" || password === ""){
+                    alert("username and passowrd is required!");
+                    return null;
+                }
+                
+                const credentials = btoa(username + ":" + password);
+                return "Basic " + credentials;
+            }
+            
+            
+            
+            
+            //  Handles administrator login
+            async function login (){
+                
+                 //  Gets the administrator's authentication header
+                 const authHeader = getAuthHeader();
+                 
+                 //  Stops the request if the credential is missing
+                if(authHeader === null){
+                    return;
+                }
+                
+                try{
+                    //  Sends HTTP GET request
+                    const response = await fetch(apiUrl, {
+                        method : "GET",
+                        headers: {
+                            "Accept": "application/json",
+                            "Authorization": authHeader
+                        }
+                    });
+                    
+                     //  Checks for Authentication 
+                    if (response.status === 401){
+                        alert("Invalid username or password!");
+                        return;
+                    }
+                    
+                    //  Checks for Authorization
+                   if (response.status === 403){
+                        alert("Unauthorized access! ADMIN role is required.");
+                        return;
+                    }
+
+                    //  Handles other unsuccessful responses
+                    if (!response.ok){
+                        throw new Error("Login failed");
+                    }
+                    
+                    const username = document.getElementById("username").value;
+                    
+                    alert("Login successful!");
+                    
+                    document.getElementById("welcomeMessage").textContent =
+                            "Welcome "+ username + "!";
+                    
+                    //  Displays the administrator content
+                    document.getElementById("adminContent").hidden = false;
+                    
+                    //  Hides login section
+                    document.querySelector(".login-container").hidden = true;
+                    
+                }  catch (error){
+                    //  Display an error message if login fails
+                    alert("Login error: " + error.message);
+                }
+            }
+            
+            
+            
+            //  Handles administrator logout
+            function logout(){
+                //  Ask administrator to confirm logout
+                const confirmLogout = confirm("Are you sure you want to logout? ");
+                
+                if (!confirmLogout){
+                    return;
+                }
+                
+                //  Hides administrator content
+                document.getElementById("adminContent").hidden = true;
+                
+                //  Displays the login section again
+                document.querySelector(".login-container").hidden = false;
+                
+                //  Clears login credentials
+                document.getElementById("username").value = "";
+                document.getElementById("password").value = "";
+                
+                //  Clears the search fields
+                document.getElementById("branch").value = "";
+                document.getElementById("bookId").value = "";
+                document.getElementById("title").value = "";
+                document.getElementById("author").value = "";
+                
+                //  Clears the inventory table
+                booksTable.innerHTML = "";
+                
+                // Clears welcome message
+                document.getElementById("welcomeMessage").textContent = "";
+            }
+            
+            
+            
+            //  Displays the returned books in a table
+            function displayBooks(books){
+                //  Clears the table
+                    booksTable.innerHTML ="";
+                    
+                    //  Checks if the API returned an empty array
+                    if(books.length === 0){
+                       const row = document.createElement("tr");
+                       const cell = document.createElement("td");
+                       
+                       cell.colSpan = 6;
+                       cell.textContent = "No books found"
+                       
+                       row.appendChild(cell);
+                       booksTable.appendChild(row);
+                        return;
+                    }
+                    
+                    
+                    //  Creates a table row for each book
+                    books.forEach(book => {
+                        const row = document.createElement("tr");
+                        
+                        const details = [
+                            book.bookId,
+                            book.bookTitle,
+                            book.author,
+                            book.branch,
+                            book.availableCopies,
+                            book.totalCopies
+                        ];
+                        
+                        details.forEach(detail =>{
+                            const cell = document.createElement("td");
+                            cell.textContent = detail;
+                            row.appendChild(cell)
+                        });
+                        
+                        //  Adds the row to the inventory table
+                        booksTable.appendChild(row);
+                    });
+            }
+            
+            
+            
+            
+            //  Asynchronous function that retrieves all books from the REST API
+            async function viewAllBooks(){
+                
+                //  Gets the administrator's authentication header
+                const authHeader = getAuthHeader();
+                
+                //  Stops the request if the credential is missing
+                if(authHeader === null){
+                    return;
+                }
+                
+                try{
+                    //  Sends HTTP GET request
+                    const response = await fetch(apiUrl, {
+                        method : "GET",
+                        headers: {
+                            "Accept": "application/json",
+                            "Authorization": authHeader
+                        }
+                    });
+                    
+                     //  Checks for Authentication 
+                    if (response.status === 401){
+                        alert("Invalid username or password!");
+                        return;
+                    }
+                    
+                    //  Checks for Authorization
+                   if (response.status === 403){
+                        alert("Unauthorized access! ADMIN role is required.");
+                        return;
+                    }
+
+                    //  Handles other unsuccessful responses
+                    if (!response.ok){
+                        throw new Error("Failed to retrieve books")
+                    }
+                    
+                    //  Converts JSON Response to array of JavaScript book objects
+                    const books = await response.json();
+                    
+                    displayBooks(books);
+                    
+                }  catch (error){
+                    //  Display an error message if the request fails
+                    alert("Error retrieving books: " + error.message);
+                }
+            }
+            
+            
+            
+            const searchButton = document.getElementById("searchButton");
+            
+            
+            //  Handles book search
+            async function searchBooks(){
+                
+                //  Gets the administrator's authentication header
+                const authHeader = getAuthHeader();
+                
+                //  Stops the request if the credential is missing
+                if(authHeader === null){
+                    return;
+                }
+                
+                //  Gets the administrator input
+                const branch = document.getElementById("branch").value.trim();
+                const bookId = document.getElementById("bookId").value.trim();
+                const title = document.getElementById("title").value.trim();
+                const author = document.getElementById("author").value.trim();
+                
+                if (branch === ""){
+                    alert("Please enter a branch");
+                    return;
+                }
+                
+                // Creates URL query  parameters 
+                const params = new URLSearchParams({
+                    branch: branch,
+                    bookId: bookId,
+                    title: title,
+                    author: author
+                });
+               
+                //  Builds the complete search URL
+                const searchUrl = apiUrl + "/search?" + params.toString();
+                
+                
+                
+                 try{
+                    //  Sends HTTP GET request
+                    const response = await fetch(searchUrl, {
+                        method : "GET",
+                        headers: {
+                            "Accept": "application/json",
+                            "Authorization" : authHeader
+                        }
+                    });
+                    
+                    //  Checks for Authentication 
+                    if (response.status === 401){
+                        alert("Invalid username or password!");
+                        return;
+                    }
+                    
+                    //  Checks for Authorization
+                   if (response.status === 403){
+                        alert("Unauthorized access! ADMIN role is required.");
+                        return;
+                    }
+
+                    //  Handles other unsuccessful responses
+                    if (!response.ok){
+                        throw new Error("Failed to search for books")
+                    }
+                    
+                    //  Converts JSON Response to array of JavaScript book objects
+                    const books = await response.json();
+                    
+                    //  Displays the matching books
+                    displayBooks(books);
+                    
+                }  catch (error){
+                    //  Display an error message if the request fails
+                    alert("Error searching for books: " + error.message);
+                }
+            }
+            
+            document.getElementById("loginButton").addEventListener("click", login);
+            document.getElementById("logoutButton").addEventListener("click", logout);
+            searchButton.addEventListener("click", searchBooks);
+            viewBooksButton.addEventListener("click", viewAllBooks);
+            
+        </script>
+        
+        
+    </body>
+</html>

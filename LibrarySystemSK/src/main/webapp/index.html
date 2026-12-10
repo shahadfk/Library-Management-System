@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Library Management System</title>
+        <meta charset="UTF-8">
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #FFFFFF;
+                margin: 0;
+                padding: 40px 4%;
+                color: #486F94;
+            }
+            
+            h1 {
+                text-align: center;
+                font-size: 48px;
+                margin: 20px 0 65px;
+                color: #486F94;
+            }
+            
+            .welcome-container {
+                border: 2px solid #A9C9E2;
+                border-radius: 18px;
+                padding: 45px 50px;
+                min-height: 280px;
+                box-sizing: border-box; 
+            }
+            
+            h2 {
+                font-size: 36px;
+                margin-top: 0;
+                margin-bottom: 35px;
+                color:#486F94;
+            }
+            
+            p {
+                font-size: 24px;
+                color: #555555;
+                margin-bottom: 40px;
+            }
+
+            .admin-button {
+                display: inline-block;
+                background-color: #486F94;
+                color: white;
+                text-decoration: none;
+                font-size: 22px;
+                font-weight: bold;
+                padding: 22px 40px;
+                border-radius: 12px;
+                min-width: 450px;
+                text-align: center;
+                box-sizing: border-box;
+                transition: background-color 0.2s;
+            }
+            
+            .admin-button:hover{
+                background-color: #365878;
+            }
+            
+            @media (max-width: 600px){
+                h1 {
+                    font-size: 32px;
+                    margin-bottom: 40px;
+                }
+                
+                .welcome-container{
+                    padding: 30px 22px;
+                }
+                
+                h2 {
+                    font-size: 28px;
+                }
+                
+                .admin-button {
+                    min-width: 0;
+                    width: 100%;
+                    font-size: 18px;   
+                }
+            }
+        </style>
+    </head>
+    
+    <body>
+        <h1>Library Management System</h1>
+        
+        <div class="welcome-container">
+            <h2>Welcome</h2>
+            <p>Manage and explore the library inventory</p>
+            <a href="admin.html" class="admin-button">Library Administrator</a>
+        </div>
+    </body>
+</html>

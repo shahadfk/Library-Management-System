@@ -1,0 +1,26 @@
+[
+    {
+        "author": "Corey J.Ball",
+        "availableCopies": 6,
+        "bookId": "B0001",
+        "bookTitle": "Hacking APIs",
+        "branch": "san francisco",
+        "totalCopies": 6
+    },
+    {
+        "author": "OccupyTheWeb",
+        "availableCopies": 4,
+        "bookId": "B0002",
+        "bookTitle": "Linux Basics",
+        "branch": "Boston",
+        "totalCopies": 4
+    },
+    {
+        "author": "Vickie Li",
+        "availableCopies": 3,
+        "bookId": "B0003",
+        "bookTitle": "Bug Bounty Bootcamp",
+        "branch": "Seattle",
+        "totalCopies": 3
+    }
+]
