@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by XML-WS Runtime (https://github.com/eclipse-ee4j/metro-jax-ws). Runtime's version is Eclipse Metro/4.0.7 (UNKNOWN-97cda99; 2026-06-05T17:11:52+0000) XMLWS-Impl/4.0.5 XMLWS-API/4.0.3 XMLB-Impl/4.0.9 XMLB-API/4.0.5 git-revision#97cda99. --><xs:schema xmlns:tns="http://service.librarysystemsk.mycompany.com/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://service.librarysystemsk.mycompany.com/">
+
+<xs:element name="borrowBook" type="tns:borrowBook"/>
+
+<xs:element name="borrowBookResponse" type="tns:borrowBookResponse"/>
+
+<xs:element name="returnBook" type="tns:returnBook"/>
+
+<xs:element name="returnBookResponse" type="tns:returnBookResponse"/>
+
+<xs:complexType name="returnBook">
+<xs:sequence>
+<xs:element name="bookId" type="xs:string" minOccurs="0"/>
+<xs:element name="branch" type="xs:string" minOccurs="0"/>
+<xs:element name="memberId" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="returnBookResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:transaction" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="transaction">
+<xs:sequence>
+<xs:element name="bookId" type="xs:string" minOccurs="0"/>
+<xs:element name="branch" type="xs:string" minOccurs="0"/>
+<xs:element name="memberId" type="xs:string" minOccurs="0"/>
+<xs:element name="timestamp" type="xs:string" minOccurs="0"/>
+<xs:element name="transactionId" type="xs:string" minOccurs="0"/>
+<xs:element name="transactionType" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="borrowBook">
+<xs:sequence>
+<xs:element name="bookId" type="xs:string" minOccurs="0"/>
+<xs:element name="branch" type="xs:string" minOccurs="0"/>
+<xs:element name="memberId" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="borrowBookResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:transaction" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>
